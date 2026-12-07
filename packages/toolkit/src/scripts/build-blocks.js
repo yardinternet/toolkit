@@ -11,6 +11,7 @@ import { getBlockThemeName } from '../utils/get-block-theme-name.js';
 import {
 	ensureFileExists,
 	execWithEnv,
+	getViteBypassLockFlag,
 	handleParallelResults,
 	mapWithConcurrency,
 } from '../utils/helpers.js';
@@ -28,6 +29,8 @@ export const buildBlocks = async ( configFile = 'vite-blocks.config.js' ) => {
 		log.error( 'No blocks found to build.', true, 0 );
 	}
 
+	const bypassLockFlag = await getViteBypassLockFlag();
+
 	const results = await mapWithConcurrency( blocks, async ( blockPath ) => {
 		const blockName = path.basename( blockPath );
 		const themeName = getBlockThemeName( blockPath );
@@ -36,7 +39,7 @@ export const buildBlocks = async ( configFile = 'vite-blocks.config.js' ) => {
 
 		try {
 			const { stdout } = await execWithEnv(
-				`vite build --emptyOutDir --config ${ configFile }`,
+				`vite build --emptyOutDir ${ bypassLockFlag } --config ${ configFile }`,
 				{
 					BLOCK_PATH: blockPath,
 					FORCE_COLOR: true,
