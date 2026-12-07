@@ -5,6 +5,7 @@ import { getAllThemeNames } from '@yardinternet/shared-utils';
 import {
 	ensureFileExists,
 	execWithEnv,
+	getViteBypassLockFlag,
 	handleParallelResults,
 	mapWithConcurrency,
 } from '../utils/helpers.js';
@@ -22,11 +23,13 @@ export const buildThemes = async ( configFile = 'vite.config.js' ) => {
 		log.error( 'No themes found to build.', true, 0 );
 	}
 
+	const bypassLockFlag = await getViteBypassLockFlag();
+
 	const results = await mapWithConcurrency( themes, async ( theme ) => {
 		log.info( `Building theme: ${ theme }` );
 		try {
 			const { stdout } = await execWithEnv(
-				`vite build --config ${ configFile }`,
+				`vite build ${ bypassLockFlag } --config ${ configFile }`,
 				{
 					THEME: theme,
 					FORCE_COLOR: true,

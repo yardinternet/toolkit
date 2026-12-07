@@ -9,7 +9,11 @@ import path from 'path';
  */
 import { getBlockPaths } from '../utils/get-block-paths.js';
 import { getBlockThemeName } from '../utils/get-block-theme-name.js';
-import { ensureFileExists, setupGracefulShutdown } from '../utils/helpers.js';
+import {
+	ensureFileExists,
+	getViteBypassLockFlag,
+	setupGracefulShutdown,
+} from '../utils/helpers.js';
 import log from '../utils/logger.js';
 
 export const watchBlocks = async ( configFile = 'vite-blocks.config.js' ) => {
@@ -24,6 +28,7 @@ export const watchBlocks = async ( configFile = 'vite-blocks.config.js' ) => {
 		log.error( 'No blocks found to watch.', true, 0 );
 	}
 
+	const bypassLockFlag = await getViteBypassLockFlag();
 	const children = [];
 
 	blocks.forEach( ( blockPath ) => {
@@ -33,7 +38,7 @@ export const watchBlocks = async ( configFile = 'vite-blocks.config.js' ) => {
 		log.info( `Watching block: ${ blockName } (${ themeName })` );
 
 		const child = spawn(
-			`vite build --emptyOutDir --watch --config ${ configFile }`,
+			`vite build --emptyOutDir --watch ${ bypassLockFlag } --config ${ configFile }`,
 			{
 				env: {
 					...process.env,

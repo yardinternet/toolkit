@@ -163,6 +163,14 @@ export const handleParallelResults = ( results, itemType = 'item' ) => {
 	}
 };
 
+/**
+ * Since 8.4.0 Vite writes a process lock in node_modules/.vite/lock/*.json that refuses parallel processes. This is the opt out.
+ */
+export const getViteBypassLockFlag = async () => {
+	const { stdout } = await execWithEnv( 'vite --help' ); // TODO: Remove when everything is > 8.4.0
+	return stdout.includes( '--bypass-lock' ) ? '--bypass-lock' : '';
+};
+
 export const execWithEnv = async ( command, env = {}, options = {} ) => {
 	const execAsync = util.promisify( exec );
 	return execAsync( command, {
