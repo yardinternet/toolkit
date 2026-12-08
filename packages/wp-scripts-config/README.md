@@ -9,6 +9,28 @@ The `@wordpress/scripts` webpack config, with our fixes applied.
 +const defaultConfig = require( '@yardinternet/wp-scripts-config' );
 ```
 
+## Fusion themes
+
+`@yardinternet/wp-scripts-config/fusion` builds the config for the `frontend`, `editor` and `admin` bundles of a Fusion theme:
+
+```js
+const includePackages = require( '@yardinternet/webpack-include-packages' );
+const { frontend } = require( '@yardinternet/wp-scripts-config/fusion' );
+
+module.exports = frontend( {
+	exclude: includePackages( [ '@yardinternet/gutenberg-editor-components' ] ),
+	tsLoader: true,
+} );
+```
+
+| Option            |                                                                   |
+| ----------------- | ----------------------------------------------------------------- |
+| `exclude`         | What Babel skips, instead of all of `node_modules`.               |
+| `themesWithOwnJs` | Themes built from their own JS instead of `theme-fusion`'s.       |
+| `tsLoader`        | `frontend` only: run TypeScript through `ts-loader` before Babel. |
+
+The theme comes from `--env theme=`, and is `theme-fusion` without it. Output goes to `<theme>/assets/dist/build`, or `local` outside production. The package may sit in the themes directory, at the repository root or inside the site's only theme.
+
 ## Fixes
 
 ### `disable-sass-charset`
